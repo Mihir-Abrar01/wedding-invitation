@@ -49,7 +49,6 @@ const messages = {
     together: 'Together with their families',
     invitation: 'Wedding reception',
     pleasure: 'request the pleasure of your company',
-    weddingDate: '26 December 2026',
     intro:
       'With the blessings of Almighty Allah and our beloved families, we warmly invite you to celebrate our wedding reception.',
     venueName: 'New Kaifeng Chinese Restaurant',
