@@ -401,12 +401,7 @@ img {
 }
 
 .cover-names {
-  font-family: var(--font-names);
-  word-spacing: var(--names-word-spacing);
-  font-size: clamp(2.1rem, 8vw, 3rem);
-  font-weight: 400;
-  line-height: 1.3;
-  color: var(--mauve-deep);
+  display: none;
 }
 
 .cover-names span {
@@ -669,6 +664,19 @@ img {
   text-wrap: pretty;
 }
 
+.quran-verse {
+  max-width: 34rem;
+  margin: 0.65rem auto 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 3.2cqi, 1.25rem);
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--mauve-deep);
+  text-align: center;
+  text-wrap: balance;
+}
+
 .hero-names {
   display: flex;
   flex-direction: column;
@@ -702,8 +710,7 @@ img {
 }
 
 .hero-venue {
-  font-size: clamp(1.1rem, 4cqi, 1.3rem);
-  color: var(--ink-soft);
+  display: none;
 }
 
 .countdown-block {
@@ -989,23 +996,44 @@ img {
   text-wrap: pretty;
 }
 
-.footer-thanks {
-  margin: 0.75rem 0 1.25rem;
+/* Smaller "Best Regards" text */
+.footer-inner .footer-thanks {
+  margin: 0.75rem 0 0.5rem;
+  font-family: 'Cormorant Garamond', serif;
   font-style: italic;
-  font-size: 1.2rem;
+  font-size: clamp(1.0625rem, 2.8cqi, 1.2rem);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  line-height: 1.6;
 }
 
 .footer-names {
-  margin-top: 1.25rem;
-  font-family: var(--font-names);
-  word-spacing: var(--names-word-spacing);
-  font-size: clamp(2.3rem, 9cqi, 3.2rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  margin-top: 0.75rem;
   line-height: 1.3;
   color: var(--mauve-deep);
 }
 
-.footer-names span {
-  font-size: 0.75em;
+/* Smaller sign-off */
+.footer-signoff {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1.05rem, 3.2cqi, 1.2rem);
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: 0.02em;
+}
+
+/* Larger family name */
+.footer-family {
+  font-family: Arial, sans-serif;
+  font-size: clamp(1.65rem, 6cqi, 2.1rem);
+  font-weight: 600;
+  font-style: italic;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
 }
 
 .footer-date {
@@ -1059,3 +1087,5 @@ img {
     scroll-behavior: auto !important;
   }
 }
+
+

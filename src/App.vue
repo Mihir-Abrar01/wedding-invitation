@@ -44,14 +44,12 @@ const messages = {
     special: 'A special invitation',
     openInvitation: 'Tap to untie the ribbon',
     continue: 'Explore the invitation',
-    withLove: 'With love',
-    monthYear: 'December 2026',
-    together: 'Together with their families',
-    invitation: 'Wedding reception',
+    together: 'Wedding Reception of',
+    invitation: 'And We created you in pairs — Surah An-Naba (78:8)',
     pleasure: 'request the pleasure of your company',
     intro:
-      'With the blessings of Almighty Allah and our beloved families, we warmly invite you to celebrate our wedding reception.',
-    venueName: 'New Kaifeng Chinese Restaurant',
+      'With the blessings of Almighty Allah and our beloved families, we warmly invite you to celebrate their wedding reception.',
+    venueName: ' New Kaifeng Chinese Restaurant',
     countdownTitle: 'Until the reception begins',
     countdownDone: 'The celebration has begun',
     countdownGroup: 'Time remaining until the reception',
@@ -73,7 +71,7 @@ const messages = {
       'The wedding reception will be held at New Kaifeng Chinese Restaurant.',
     blessing:
       'May Allah bless this union with love, harmony and barakah. Your presence and duas will make our day complete.',
-    thanks: 'Thank you for celebrating with us.',
+    thanks: 'We humbly request your prayers and blessings.',
     backToCover: 'Back to the cover',
   },
   bn: {
@@ -84,7 +82,7 @@ const messages = {
     withLove: 'ভালোবাসায়',
     monthYear: 'ডিসেম্বর ২০২৬',
     together: 'পরিবারের পক্ষ থেকে সাদর আমন্ত্রণ',
-    invitation: 'বিবাহ সংবর্ধনা',
+    invitation: 'And We created you in pairs — Surah An-Naba (78:8)',
     pleasure: 'আপনার উপস্থিতি একান্তভাবে কাম্য',
     weddingDate: '২৬ ডিসেম্বর ২০২৬',
     intro:
@@ -411,8 +409,6 @@ onBeforeUnmount(() => {
 
             <div ref="messageEl" class="invitation-message">
               <p class="label invitation-eyebrow">{{ t.together }}</p>
-              <h2 class="invitation-title">{{ t.invitation }}</h2>
-
               <div class="divider" aria-hidden="true"><span></span></div>
 
               <p class="invitation-name">Engr. Mihir Abrar</p>
@@ -504,7 +500,7 @@ onBeforeUnmount(() => {
               بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
             </p>
 
-            <p class="label">{{ t.invitation }}</p>
+            <p class="quran-verse">{{ t.invitation }}</p>
 
             <p class="lead">{{ t.intro }}</p>
 
@@ -623,7 +619,10 @@ onBeforeUnmount(() => {
 
             <div class="divider" aria-hidden="true"><span></span></div>
 
-            <p class="footer-names">Abrar <span>&amp;</span> Ritu</p>
+            <div class="footer-names">
+  <span class="footer-signoff">With Best Regards,</span>
+  <span class="footer-family">Khurrom's Family</span>
+</div>
             <p class="label footer-date">{{ t.weddingDate }}</p>
 
             <button type="button" class="button" @click="returnToCover">
