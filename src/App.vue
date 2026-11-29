@@ -6,16 +6,19 @@ import gsap from 'gsap'
    Constants
 ---------------------------------------------------------------- */
 
-const MAPS_URL = 'https://maps.app.goo.gl/yTYz19sizcYkpaMx5'
+const MAPS_URL =
+  'https://www.google.com/maps/place/kaifeng+restaurant+menu/data=!4m2!3m1!1s0x39ff90051c9425c5:0x4f74aaf71412c258?sa=X&ved=1t:242&ictx=111'
 const TIME_ZONE = 'Asia/Dhaka'
-const COUNTDOWN_TARGET = new Date('2026-12-24T19:00:00+06:00').getTime()
+const BOW_SRC = `${import.meta.env.BASE_URL}images/textures/lavender-bow.png`
+const LOGO_SRC = `${import.meta.env.BASE_URL}images/ar-monogram.webp`
+const COUNTDOWN_TARGET = new Date('2026-12-26T19:00:00+06:00').getTime()
 
 const couple = [
   {
     id: 'groom',
     roleKey: 'groom',
     relationKey: 'sonOf',
-    name: 'Eng. Mihir Abrar',
+    name: 'Engr. Mihir Abrar',
     parents: ['Ashik A Rasul Khurrom', 'Ismot Ashik Surma'],
   },
   {
@@ -27,34 +30,13 @@ const couple = [
   },
 ]
 
-/* Dates are real timestamps; weekday, day and month are derived with Intl
-   so they can never drift from the actual calendar. */
-const weddingEvents = [
-  {
-    key: 'holud',
-    start: '2026-12-24T19:00:00+06:00',
-    name: { en: 'Gaye Holud', bn: 'গায়ে হলুদ' },
-    short: { en: 'Gaye Holud', bn: 'গায়ে হলুদ' },
-    time: { en: '7:00 PM', bn: 'সন্ধ্যা ৭:০০' },
-    note: { en: 'Day one of three', bn: 'তিন দিনের প্রথম দিন' },
-  },
-  {
-    key: 'nikah',
-    start: '2026-12-25T13:00:00+06:00',
-    name: { en: 'Biye / Nikah', bn: 'বিয়ে / নিকাহ' },
-    short: { en: 'Biye', bn: 'বিয়ে' },
-    time: { en: '1:00 PM', bn: 'দুপুর ১:০০' },
-    note: { en: 'Day two of three', bn: 'তিন দিনের দ্বিতীয় দিন' },
-  },
-  {
-    key: 'reception',
-    start: '2026-12-26T19:00:00+06:00',
-    name: { en: 'Reception / Boubhat', bn: 'রিসেপশন / বৌভাত' },
-    short: { en: 'Reception', bn: 'বৌভাত' },
-    time: { en: '7:00 PM', bn: 'সন্ধ্যা ৭:০০' },
-    note: { en: 'Day three of three', bn: 'তিন দিনের তৃতীয় দিন' },
-  },
-]
+/* The date is a real timestamp; weekday, day and month are derived with
+   Intl so they can never drift from the actual calendar. */
+const reception = {
+  start: '2026-12-26T19:00:00+06:00',
+  name: { en: 'Wedding Reception', bn: 'রিসেপশন / বৌভাত' },
+  time: { en: '7:00 PM', bn: 'সন্ধ্যা ৭:০০' },
+}
 
 const messages = {
   en: {
@@ -65,15 +47,15 @@ const messages = {
     withLove: 'With love',
     monthYear: 'December 2026',
     together: 'Together with their families',
-    invitation: 'Wedding invitation',
+    invitation: 'Wedding reception',
     pleasure: 'request the pleasure of your company',
-    weddingDate: '24 – 26 December 2026',
+    weddingDate: '26 December 2026',
     intro:
-      'With the blessings of Almighty Allah and our beloved families, we warmly invite you to celebrate the union of our hearts.',
-    venueName: 'Khalek Talukder',
-    countdownTitle: 'Until Gaye Holud begins',
-    countdownDone: 'The celebrations have begun',
-    countdownGroup: 'Time remaining until Gaye Holud',
+      'With the blessings of Almighty Allah and our beloved families, we warmly invite you to celebrate our wedding reception.',
+    venueName: 'New Kaifeng Chinese Restaurant',
+    countdownTitle: 'Until the reception begins',
+    countdownDone: 'The celebration has begun',
+    countdownGroup: 'Time remaining until the reception',
     days: 'Days',
     hours: 'Hours',
     minutes: 'Minutes',
@@ -84,15 +66,14 @@ const messages = {
     bride: 'The bride',
     sonOf: 'Son of',
     daughterOf: 'Daughter of',
-    events: 'Wedding celebrations',
-    schedule: 'Schedule of events',
-    eventTabs: 'Wedding events',
+    receptionLabel: 'Reception details',
+    receptionTitle: 'Join us for the reception',
     location: 'Location & directions',
-    directions: 'Open in Google Maps',
+    directions: 'View Location on Google Maps',
     venueDescription:
-      'All three ceremonies, Gaye Holud, Biye and Reception, will be held at Khalek Talukder.',
+      'The wedding reception will be held at New Kaifeng Chinese Restaurant.',
     blessing:
-      'May Allah bless this union with love, harmony and barakah. Your presence and duas will make our days complete.',
+      'May Allah bless this union with love, harmony and barakah. Your presence and duas will make our day complete.',
     thanks: 'Thank you for celebrating with us.',
     backToCover: 'Back to the cover',
   },
@@ -104,15 +85,15 @@ const messages = {
     withLove: 'ভালোবাসায়',
     monthYear: 'ডিসেম্বর ২০২৬',
     together: 'পরিবারের পক্ষ থেকে সাদর আমন্ত্রণ',
-    invitation: 'বিবাহের আমন্ত্রণ',
+    invitation: 'বিবাহ সংবর্ধনা',
     pleasure: 'আপনার উপস্থিতি একান্তভাবে কাম্য',
-    weddingDate: '২৪ – ২৬ ডিসেম্বর ২০২৬',
+    weddingDate: '২৬ ডিসেম্বর ২০২৬',
     intro:
-      'মহান আল্লাহর রহমতে এবং আমাদের প্রিয়জনদের দোয়ায়, আমরা আপনাকে আমাদের হৃদয়ের মিলনোৎসবে আন্তরিকভাবে আমন্ত্রণ জানাচ্ছি।',
-    venueName: 'খালেক তালুকদার',
-    countdownTitle: 'গায়ে হলুদ শুরু হতে বাকি',
+      'মহান আল্লাহর রহমতে এবং আমাদের প্রিয়জনদের দোয়ায়, আমরা আপনাকে আমাদের বিবাহ সংবর্ধনায় আন্তরিকভাবে আমন্ত্রণ জানাচ্ছি।',
+    venueName: 'New Kaifeng Chinese Restaurant',
+    countdownTitle: 'রিসেপশন শুরু হতে বাকি',
     countdownDone: 'উৎসব শুরু হয়ে গেছে',
-    countdownGroup: 'গায়ে হলুদ শুরু হতে বাকি সময়',
+    countdownGroup: 'রিসেপশন শুরু হতে বাকি সময়',
     days: 'দিন',
     hours: 'ঘণ্টা',
     minutes: 'মিনিট',
@@ -123,13 +104,12 @@ const messages = {
     bride: 'কনে',
     sonOf: 'সুপুত্র',
     daughterOf: 'সুকন্যা',
-    events: 'বিয়ের অনুষ্ঠান',
-    schedule: 'অনুষ্ঠানসূচি',
-    eventTabs: 'বিয়ের অনুষ্ঠানসমূহ',
+    receptionLabel: 'অনুষ্ঠানের বিবরণ',
+    receptionTitle: 'আমাদের সংবর্ধনায় আপনাকে স্বাগত',
     location: 'স্থান ও দিকনির্দেশনা',
-    directions: 'গুগল ম্যাপে দেখুন',
+    directions: 'গুগল ম্যাপে অবস্থান দেখুন',
     venueDescription:
-      'গায়ে হলুদ, বিয়ে ও বৌভাত—তিনটি অনুষ্ঠানই খালেক তালুকদারে অনুষ্ঠিত হবে।',
+      'বিবাহ সংবর্ধনা New Kaifeng Chinese Restaurant-এ অনুষ্ঠিত হবে।',
     blessing:
       'আল্লাহ এই মিলনে ভালোবাসা, সম্প্রীতি ও বরকত দান করুন। আপনার উপস্থিতি ও দোয়া আমাদের আনন্দ পূর্ণ করবে।',
     thanks: 'আমাদের আনন্দে অংশ নেওয়ার জন্য আপনাকে ধন্যবাদ।',
@@ -145,19 +125,18 @@ const language = ref('en')
 const view = ref('cover') // 'cover' | 'site'
 const isOpening = ref(false)
 const opened = ref(false)
-const activeEvent = ref(0)
 const remainingSeconds = ref(0)
 
 /* Template refs. The cover is destroyed and re-created when the user
    leaves and returns, so these are always re-bound to fresh elements. */
 const openButton = ref(null)
 const continueButton = ref(null)
+const logoEl = ref(null)
 const bowEl = ref(null)
 const ribbonHorizontal = ref(null)
 const ribbonVertical = ref(null)
 const messageEl = ref(null)
 const siteRoot = ref(null)
-const tabEls = []
 
 let timeline = null
 let countdownTimer = null
@@ -176,26 +155,18 @@ function formatDate(date, options) {
   }).format(date)
 }
 
-const events = computed(() =>
-  weddingEvents.map((event) => {
-    const date = new Date(event.start)
-    const lang = language.value
+const receptionDetails = computed(() => {
+  const date = new Date(reception.start)
+  const lang = language.value
 
-    return {
-      key: event.key,
-      name: event.name[lang],
-      short: event.short[lang],
-      time: event.time[lang],
-      note: event.note[lang],
-      weekday: formatDate(date, { weekday: 'long' }),
-      day: formatDate(date, { day: 'numeric' }),
-      monthYear: formatDate(date, { month: 'long', year: 'numeric' }),
-      shortDate: formatDate(date, { day: 'numeric', month: 'short' }),
-    }
-  })
-)
-
-const currentEvent = computed(() => events.value[activeEvent.value])
+  return {
+    name: reception.name[lang],
+    time: reception.time[lang],
+    weekday: formatDate(date, { weekday: 'long' }),
+    day: formatDate(date, { day: 'numeric' }),
+    monthYear: formatDate(date, { month: 'long', year: 'numeric' }),
+  }
+})
 
 const countdownDone = computed(() => remainingSeconds.value <= 0)
 
@@ -267,6 +238,7 @@ function buildTimeline() {
   const targets = [
     openButton.value,
     continueButton.value,
+    logoEl.value,
     bowEl.value,
     ribbonHorizontal.value,
     ribbonVertical.value,
@@ -298,6 +270,8 @@ function buildTimeline() {
       },
       0.1
     )
+    // The printed monogram fades as the ribbons that covered it leave.
+    .to(logoEl.value, { autoAlpha: 0, duration: 0.9, ease: 'power1.out' }, 0.6)
     // Ribbons slide out of the card in opposite directions.
     .to(ribbonHorizontal.value, { xPercent: 108, duration: 1.15, ease: 'power3.inOut' }, 0.5)
     .to(ribbonVertical.value, { yPercent: -108, duration: 1.15, ease: 'power3.inOut' }, 0.5)
@@ -373,34 +347,6 @@ function focusEnteredView() {
 }
 
 /* ---------------------------------------------------------------
-   Event tabs
----------------------------------------------------------------- */
-
-function selectEvent(index) {
-  activeEvent.value = index
-}
-
-function onTabKeydown(keyboardEvent, index) {
-  const last = weddingEvents.length - 1
-  const targets = {
-    ArrowRight: index + 1,
-    ArrowDown: index + 1,
-    ArrowLeft: index - 1,
-    ArrowUp: index - 1,
-    Home: 0,
-    End: last,
-  }
-
-  if (!(keyboardEvent.key in targets)) return
-
-  keyboardEvent.preventDefault()
-
-  const next = (targets[keyboardEvent.key] + weddingEvents.length) % weddingEvents.length
-  activeEvent.value = next
-  nextTick(() => tabEls[next]?.focus())
-}
-
-/* ---------------------------------------------------------------
    Lifecycle
 ---------------------------------------------------------------- */
 
@@ -454,11 +400,11 @@ onBeforeUnmount(() => {
         <div class="cover-stage">
           <header class="cover-heading">
             <p class="label">{{ t.special }}</p>
-            <h1 class="cover-names">Mihir <span>&amp;</span> Ritu</h1>
+            <h1 class="cover-names">Abrar <span>&amp;</span> Ritu</h1>
             <p class="cover-date">{{ t.weddingDate }}</p>
           </header>
 
-          <div class="invitation-card ornate-frame">
+          <div class="invitation-card ornate-frame" :class="{ 'is-opening': isOpening }">
             <span class="corner corner-tl" aria-hidden="true"></span>
             <span class="corner corner-tr" aria-hidden="true"></span>
             <span class="corner corner-bl" aria-hidden="true"></span>
@@ -470,7 +416,7 @@ onBeforeUnmount(() => {
 
               <div class="divider" aria-hidden="true"><span></span></div>
 
-              <p class="invitation-name">Eng. Mihir Abrar</p>
+              <p class="invitation-name">Engr. Mihir Abrar</p>
               <p class="invitation-and" aria-hidden="true">&amp;</p>
               <p class="invitation-name">Arifa Islam Ritu</p>
 
@@ -478,16 +424,35 @@ onBeforeUnmount(() => {
               <p class="label invitation-date">{{ t.weddingDate }}</p>
             </div>
 
+            <img
+              ref="logoEl"
+              class="card-logo"
+              :src="LOGO_SRC"
+              width="900"
+              height="632"
+              alt=""
+              decoding="async"
+            />
+
             <div class="ribbon-layer" aria-hidden="true">
-              <div ref="ribbonHorizontal" class="ribbon ribbon-horizontal"></div>
-              <div ref="ribbonVertical" class="ribbon ribbon-vertical"></div>
+              <div
+                ref="ribbonHorizontal"
+                class="ribbon ribbon-horizontal"
+                @click="openInvitation"
+              ></div>
+              <div
+                ref="ribbonVertical"
+                class="ribbon ribbon-vertical"
+                @click="openInvitation"
+              ></div>
             </div>
 
             <div class="bow-anchor" aria-hidden="true">
               <img
                 ref="bowEl"
                 class="bow"
-                src="/images/textures/lavender-bow.png"
+                @click="openInvitation"
+                :src="BOW_SRC"
                 alt=""
                 decoding="async"
               />
@@ -545,7 +510,7 @@ onBeforeUnmount(() => {
             <p class="lead">{{ t.intro }}</p>
 
             <h1 class="hero-names">
-              <span class="hero-name">Eng. Mihir Abrar</span>
+              <span class="hero-name">Engr. Mihir Abrar</span>
               <span class="hero-amp">&amp;</span>
               <span class="hero-name">Arifa Islam Ritu</span>
             </h1>
@@ -596,60 +561,30 @@ onBeforeUnmount(() => {
           </div>
         </section>
 
-        <!-- Events -->
-        <section class="section events-section" aria-labelledby="events-title">
+        <!-- Reception -->
+        <section class="section reception-section" aria-labelledby="reception-title">
           <div class="section-inner">
             <div class="section-head">
-              <p class="label">{{ t.events }}</p>
-              <h2 id="events-title" class="section-title">{{ t.schedule }}</h2>
+              <p class="label">{{ t.receptionLabel }}</p>
+              <h2 id="reception-title" class="section-title">{{ t.receptionTitle }}</h2>
             </div>
 
-            <div class="event-tabs" role="tablist" :aria-label="t.eventTabs">
-              <button
-                v-for="(event, index) in events"
-                :id="`event-tab-${event.key}`"
-                :key="event.key"
-                :ref="(el) => { tabEls[index] = el }"
-                type="button"
-                role="tab"
-                class="event-tab"
-                aria-controls="event-panel"
-                :aria-selected="activeEvent === index"
-                :tabindex="activeEvent === index ? 0 : -1"
-                @click="selectEvent(index)"
-                @keydown="onTabKeydown($event, index)"
-              >
-                <span class="event-tab-name">{{ event.short }}</span>
-                <span class="event-tab-date">{{ event.shortDate }}</span>
-              </button>
-            </div>
+            <article class="event-card ornate-frame">
+              <span class="corner corner-tl" aria-hidden="true"></span>
+              <span class="corner corner-tr" aria-hidden="true"></span>
+              <span class="corner corner-bl" aria-hidden="true"></span>
+              <span class="corner corner-br" aria-hidden="true"></span>
 
-            <Transition name="event" mode="out-in">
-              <article
-                id="event-panel"
-                :key="currentEvent.key"
-                class="event-card ornate-frame"
-                role="tabpanel"
-                tabindex="0"
-                :aria-labelledby="`event-tab-${currentEvent.key}`"
-              >
-                <span class="corner corner-tl" aria-hidden="true"></span>
-                <span class="corner corner-tr" aria-hidden="true"></span>
-                <span class="corner corner-bl" aria-hidden="true"></span>
-                <span class="corner corner-br" aria-hidden="true"></span>
+              <h3 class="event-name">{{ receptionDetails.name }}</h3>
 
-                <p class="label">{{ currentEvent.note }}</p>
-                <h3 class="event-name">{{ currentEvent.name }}</h3>
+              <div class="divider" aria-hidden="true"><span></span></div>
 
-                <div class="divider" aria-hidden="true"><span></span></div>
-
-                <p class="event-weekday">{{ currentEvent.weekday }}</p>
-                <p class="event-day">{{ currentEvent.day }}</p>
-                <p class="event-month">{{ currentEvent.monthYear }}</p>
-                <p class="event-time">{{ currentEvent.time }}</p>
-                <p class="event-venue">{{ t.venueName }}</p>
-              </article>
-            </Transition>
+              <p class="event-weekday">{{ receptionDetails.weekday }}</p>
+              <p class="event-day">{{ receptionDetails.day }}</p>
+              <p class="event-month">{{ receptionDetails.monthYear }}</p>
+              <p class="event-time">{{ receptionDetails.time }}</p>
+              <p class="event-venue">{{ t.venueName }}</p>
+            </article>
           </div>
         </section>
 
@@ -666,7 +601,13 @@ onBeforeUnmount(() => {
               target="_blank"
               rel="noopener noreferrer"
             >
-              {{ t.directions }}
+              <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path
+                  d="M12 2.5a7 7 0 0 0-7 7c0 5.2 7 12 7 12s7-6.8 7-12a7 7 0 0 0-7-7Zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z"
+                  fill="currentColor"
+                />
+              </svg>
+              <span>{{ t.directions }}</span>
             </a>
           </div>
         </section>
@@ -683,7 +624,7 @@ onBeforeUnmount(() => {
 
             <div class="divider" aria-hidden="true"><span></span></div>
 
-            <p class="footer-names">Mihir <span>&amp;</span> Ritu</p>
+            <p class="footer-names">Abrar <span>&amp;</span> Ritu</p>
             <p class="label footer-date">{{ t.weddingDate }}</p>
 
             <button type="button" class="button" @click="returnToCover">
