@@ -82,7 +82,7 @@ const messages = {
     withLove: 'ভালোবাসায়',
     monthYear: 'ডিসেম্বর ২০২৬',
     together: 'পরিবারের পক্ষ থেকে সাদর আমন্ত্রণ',
-    invitation: 'And We created you in pairs — Surah An-Naba (78:8)',
+    invitation: 'আর আমি তোমাদেরকে জোড়ায় জোড়ায় সৃষ্টি করেছি — সূরা আন-নাবা (৭৮:৮)',
     pleasure: 'আপনার উপস্থিতি একান্তভাবে কাম্য',
     weddingDate: '২৬ ডিসেম্বর ২০২৬',
     intro:
