@@ -50,7 +50,6 @@ const messages = {
     continue: 'Explore the invitation',
     withLove: 'With love',
     monthYear: 'December 2026',
-    weddingDate: '26 December 2026',
     together: 'Wedding Reception of',
     invitation: 'And We created you in pairs — Surah An-Naba (78:8)',
     pleasure: 'request the pleasure of your company',
