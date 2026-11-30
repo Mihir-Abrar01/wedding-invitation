@@ -1,6 +1,9 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import gsap from 'gsap'
+import PetalField from './components/PetalField.vue'
+import RsvpGuestbook from './components/RsvpGuestbook.vue'
+import { useBackgroundMusic } from './composables/useBackgroundMusic.js'
 
 /* ---------------------------------------------------------------
    Constants
@@ -11,6 +14,7 @@ const MAPS_URL =
 const TIME_ZONE = 'Asia/Dhaka'
 const BOW_SRC = `${import.meta.env.BASE_URL}images/textures/lavender-bow.png`
 const LOGO_SRC = `${import.meta.env.BASE_URL}images/ar-monogram.webp`
+const MUSIC_SRC = `${import.meta.env.BASE_URL}audio/wedding-music.mp3`
 const COUNTDOWN_TARGET = new Date('2026-12-26T19:00:00+06:00').getTime()
 
 const couple = [
@@ -44,12 +48,15 @@ const messages = {
     special: 'A special invitation',
     openInvitation: 'Tap to untie the ribbon',
     continue: 'Explore the invitation',
+    withLove: 'With love',
+    monthYear: 'December 2026',
+    weddingDate: '26 December 2026',
     together: 'Wedding Reception of',
     invitation: 'And We created you in pairs — Surah An-Naba (78:8)',
     pleasure: 'request the pleasure of your company',
     intro:
       'With the blessings of Almighty Allah and our beloved families, we warmly invite you to celebrate their wedding reception.',
-    venueName: ' New Kaifeng Chinese Restaurant',
+    venueName: 'New Kaifeng Chinese Restaurant',
     countdownTitle: 'Until the reception begins',
     countdownDone: 'The celebration has begun',
     countdownGroup: 'Time remaining until the reception',
@@ -73,6 +80,41 @@ const messages = {
       'May Allah bless this union with love, harmony and barakah. Your presence and duas will make our day complete.',
     thanks: 'We humbly request your prayers and blessings.',
     backToCover: 'Back to the cover',
+    signoff: 'With Best Regards,',
+    musicPlay: 'Play background music',
+    musicPause: 'Pause background music',
+    musicUnavailable: 'Background music is unavailable',
+    rsvp: {
+      eyebrow: 'Confirm your presence',
+      title: 'RSVP & Blessings',
+      nameLabel: 'Your name',
+      namePlaceholder: 'Your full name',
+      required: '(required)',
+      attendingLabel: 'Attending',
+      optionAttending: 'Joyfully attending the Wedding Reception',
+      optionDeclined: 'Unable to attend, sending my blessings',
+      messageLabel: 'Blessings / Message',
+      messagePlaceholder: 'Write your wishes for Abrar & Ritu…',
+      send: 'Send Wishes',
+      sending: 'Sending…',
+      success: 'Thank you! Your wishes have been sent to the couple.',
+      errorName: 'Please enter your name.',
+      errorMessage: 'Please write a short message (at least 3 characters).',
+      errorSend: 'Sorry, your wishes could not be sent. Please try again.',
+      errorNotConfigured: 'The guestbook is not connected yet. Please try again later.',
+      errorDuplicate: 'This message has already been sent.',
+      errorWait: 'Please wait a few seconds before sending another message.',
+      guestbookTitle: 'Guestbook Wishes',
+      loading: 'Loading wishes…',
+      loadError: 'The wishes could not be loaded right now.',
+      retry: 'Try again',
+      emptyTitle: 'No wishes yet',
+      emptyText: 'Be the first to leave a blessing for the couple.',
+      notConfiguredTitle: 'Guestbook coming soon',
+      notConfiguredText: 'Wishes from family and friends will appear here.',
+      badgeAttending: 'Attending',
+      badgeDeclined: 'With blessings',
+    },
   },
   bn: {
     languageLabel: 'ভাষা',
@@ -81,10 +123,10 @@ const messages = {
     continue: 'আমন্ত্রণটি দেখুন',
     withLove: 'ভালোবাসায়',
     monthYear: 'ডিসেম্বর ২০২৬',
+    weddingDate: '২৬ ডিসেম্বর ২০২৬',
     together: 'পরিবারের পক্ষ থেকে সাদর আমন্ত্রণ',
     invitation: 'আর আমি তোমাদেরকে জোড়ায় জোড়ায় সৃষ্টি করেছি — সূরা আন-নাবা (৭৮:৮)',
     pleasure: 'আপনার উপস্থিতি একান্তভাবে কাম্য',
-    weddingDate: '২৬ ডিসেম্বর ২০২৬',
     intro:
       'মহান আল্লাহর রহমতে এবং আমাদের প্রিয়জনদের দোয়ায়, আমরা আপনাকে আমাদের বিবাহ সংবর্ধনায় আন্তরিকভাবে আমন্ত্রণ জানাচ্ছি।',
     venueName: 'New Kaifeng Chinese Restaurant',
@@ -111,6 +153,41 @@ const messages = {
       'আল্লাহ এই মিলনে ভালোবাসা, সম্প্রীতি ও বরকত দান করুন। আপনার উপস্থিতি ও দোয়া আমাদের আনন্দ পূর্ণ করবে।',
     thanks: 'আমাদের আনন্দে অংশ নেওয়ার জন্য আপনাকে ধন্যবাদ।',
     backToCover: 'কভারে ফিরে যান',
+    signoff: 'শুভেচ্ছান্তে,',
+    musicPlay: 'ব্যাকগ্রাউন্ড মিউজিক চালু করুন',
+    musicPause: 'ব্যাকগ্রাউন্ড মিউজিক বন্ধ করুন',
+    musicUnavailable: 'ব্যাকগ্রাউন্ড মিউজিক পাওয়া যাচ্ছে না',
+    rsvp: {
+      eyebrow: 'আপনার উপস্থিতি নিশ্চিত করুন',
+      title: 'আরএসভিপি ও দোয়া',
+      nameLabel: 'আপনার নাম',
+      namePlaceholder: 'আপনার পূর্ণ নাম',
+      required: '(আবশ্যক)',
+      attendingLabel: 'উপস্থিতি',
+      optionAttending: 'আনন্দের সাথে বিবাহ সংবর্ধনায় উপস্থিত থাকব',
+      optionDeclined: 'উপস্থিত থাকতে পারছি না, দোয়া রইল',
+      messageLabel: 'দোয়া / বার্তা',
+      messagePlaceholder: 'আবরার ও রিতুর জন্য আপনার শুভকামনা লিখুন…',
+      send: 'শুভকামনা পাঠান',
+      sending: 'পাঠানো হচ্ছে…',
+      success: 'ধন্যবাদ! আপনার শুভকামনা পাঠানো হয়েছে।',
+      errorName: 'অনুগ্রহ করে আপনার নাম লিখুন।',
+      errorMessage: 'অনুগ্রহ করে একটি ছোট বার্তা লিখুন (কমপক্ষে ৩টি অক্ষর)।',
+      errorSend: 'দুঃখিত, আপনার বার্তা পাঠানো যায়নি। আবার চেষ্টা করুন।',
+      errorNotConfigured: 'গেস্টবুক এখনো সংযুক্ত হয়নি। অনুগ্রহ করে পরে চেষ্টা করুন।',
+      errorDuplicate: 'এই বার্তাটি ইতিমধ্যে পাঠানো হয়েছে।',
+      errorWait: 'আরেকটি বার্তা পাঠানোর আগে কিছুক্ষণ অপেক্ষা করুন।',
+      guestbookTitle: 'অতিথিদের শুভকামনা',
+      loading: 'শুভকামনা লোড হচ্ছে…',
+      loadError: 'এই মুহূর্তে শুভকামনাগুলো লোড করা যাচ্ছে না।',
+      retry: 'আবার চেষ্টা করুন',
+      emptyTitle: 'এখনো কোনো শুভকামনা নেই',
+      emptyText: 'দম্পতির জন্য প্রথম দোয়াটি আপনিই লিখুন।',
+      notConfiguredTitle: 'গেস্টবুক শীঘ্রই আসছে',
+      notConfiguredText: 'পরিবার ও বন্ধুদের শুভকামনা এখানে দেখা যাবে।',
+      badgeAttending: 'উপস্থিত থাকবেন',
+      badgeDeclined: 'দোয়াসহ',
+    },
   },
 }
 
@@ -123,6 +200,8 @@ const view = ref('cover') // 'cover' | 'site'
 const isOpening = ref(false)
 const opened = ref(false)
 const remainingSeconds = ref(0)
+
+const music = useBackgroundMusic(MUSIC_SRC)
 
 /* Template refs. The cover is destroyed and re-created when the user
    leaves and returns, so these are always re-bound to fresh elements. */
@@ -294,6 +373,8 @@ function openInvitation() {
   if (isOpening.value || view.value !== 'cover') return
 
   isOpening.value = true
+  // The tap on the ribbon is the visitor's first gesture, so audio may start.
+  music.startFromGesture()
   killTimeline()
   timeline = buildTimeline()
 
@@ -364,6 +445,8 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="app">
+    <PetalField />
+
     <!-- Language switch: available on the cover and on the website -->
     <div class="language-switch" role="group" :aria-label="t.languageLabel">
       <button
@@ -383,6 +466,33 @@ onBeforeUnmount(() => {
         বাংলা
       </button>
     </div>
+
+    <button
+      type="button"
+      class="music-button"
+      :class="{ 'is-playing': music.isPlaying.value, 'is-unavailable': music.hasError.value }"
+      :aria-pressed="music.isPlaying.value"
+      :aria-label="music.hasError.value ? t.musicUnavailable : music.isPlaying.value ? t.musicPause : t.musicPlay"
+      :title="music.hasError.value ? t.musicUnavailable : music.isPlaying.value ? t.musicPause : t.musicPlay"
+      :disabled="music.hasError.value"
+      @click="music.toggle()"
+    >
+      <span v-if="music.isPlaying.value" class="music-bars" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </span>
+      <svg v-else class="music-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path
+          d="M9 18V6.5l10-2V16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <circle cx="6.5" cy="18" r="2.5" fill="currentColor" />
+        <circle cx="16.5" cy="16" r="2.5" fill="currentColor" />
+      </svg>
+    </button>
 
     <Transition
       name="view"
@@ -458,7 +568,7 @@ onBeforeUnmount(() => {
             <button
               ref="openButton"
               type="button"
-              class="button"
+              class="button button-glow"
               :disabled="isOpening"
               @click="openInvitation"
             >
@@ -468,7 +578,7 @@ onBeforeUnmount(() => {
             <button
               ref="continueButton"
               type="button"
-              class="button button-filled continue-button"
+              class="button button-filled button-glow continue-button"
               :disabled="!opened"
               @click="enterWebsite"
             >
@@ -591,7 +701,7 @@ onBeforeUnmount(() => {
             <div class="divider" aria-hidden="true"><span></span></div>
             <p class="venue-description">{{ t.venueDescription }}</p>
             <a
-              class="button button-filled"
+              class="button button-filled button-glow"
               :href="MAPS_URL"
               target="_blank"
               rel="noopener noreferrer"
@@ -607,6 +717,9 @@ onBeforeUnmount(() => {
           </div>
         </section>
 
+        <!-- RSVP & guestbook -->
+        <RsvpGuestbook :copy="t.rsvp" :locale="locale" />
+
         <!-- Footer -->
         <footer class="site-footer">
           <div class="footer-inner">
@@ -620,12 +733,12 @@ onBeforeUnmount(() => {
             <div class="divider" aria-hidden="true"><span></span></div>
 
             <div class="footer-names">
-  <span class="footer-signoff">With Best Regards,</span>
-  <span class="footer-family">Khurrom's Family</span>
-</div>
+              <span class="footer-signoff">{{ t.signoff }}</span>
+              <span class="footer-family">Khurrom's Family</span>
+            </div>
             <p class="label footer-date">{{ t.weddingDate }}</p>
 
-            <button type="button" class="button" @click="returnToCover">
+            <button type="button" class="button button-glow" @click="returnToCover">
               {{ t.backToCover }}
             </button>
           </div>
