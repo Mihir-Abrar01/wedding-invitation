@@ -14,6 +14,7 @@ const MAPS_URL =
 const TIME_ZONE = 'Asia/Dhaka'
 const BOW_SRC = `${import.meta.env.BASE_URL}images/textures/lavender-bow.png`
 const LOGO_SRC = `${import.meta.env.BASE_URL}images/ar-monogram.webp`
+const AUTO_ENTER_DELAY_MS = 3000
 const MUSIC_SRC = `${import.meta.env.BASE_URL}audio/wedding-music.mp3`
 const COUNTDOWN_TARGET = new Date('2026-12-26T19:00:00+06:00').getTime()
 
@@ -215,6 +216,7 @@ const siteRoot = ref(null)
 
 let timeline = null
 let countdownTimer = null
+let autoEnterTimer = null
 
 /* ---------------------------------------------------------------
    Derived content
@@ -307,6 +309,22 @@ function finishOpening() {
 
   opened.value = true
   nextTick(() => continueButton.value?.focus({ preventScroll: true }))
+  scheduleAutoEnter()
+}
+
+/* Once the invitation is revealed and "Explore the invitation" is available,
+   enter the website by itself after 3 seconds. It uses the same handler as the
+   button, so a manual click simply gets there first. */
+function clearAutoEnter() {
+  if (autoEnterTimer) {
+    window.clearTimeout(autoEnterTimer)
+    autoEnterTimer = null
+  }
+}
+
+function scheduleAutoEnter() {
+  clearAutoEnter()
+  autoEnterTimer = window.setTimeout(enterWebsite, AUTO_ENTER_DELAY_MS)
 }
 
 function buildTimeline() {
@@ -398,13 +416,17 @@ function openInvitation() {
 ---------------------------------------------------------------- */
 
 function enterWebsite() {
-  if (!opened.value) return
+  // Runs once: the timer and the button share this handler, and after the
+  // first call the view is no longer the cover.
+  if (!opened.value || view.value !== 'cover') return
 
+  clearAutoEnter()
   killTimeline()
   view.value = 'site'
 }
 
 function returnToCover() {
+  clearAutoEnter()
   killTimeline()
   opened.value = false
   isOpening.value = false
@@ -433,6 +455,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  clearAutoEnter()
   killTimeline()
 
   if (countdownTimer) {
@@ -584,12 +607,6 @@ onBeforeUnmount(() => {
               {{ t.continue }}
             </button>
           </div>
-
-          <p class="cover-footer label">
-            <span>{{ t.withLove }}</span>
-            <span class="diamond" aria-hidden="true"></span>
-            <span>{{ t.monthYear }}</span>
-          </p>
         </div>
       </main>
 

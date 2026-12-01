@@ -129,7 +129,6 @@ img {
   text-transform: none;
 }
 
-.diamond,
 .divider span {
   display: block;
   width: 0.42rem;
@@ -617,14 +616,6 @@ img {
 .continue-button {
   visibility: hidden;
   opacity: 0;
-}
-
-.cover-footer {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-  font-size: 0.7rem;
 }
 
 /* =====================================================
