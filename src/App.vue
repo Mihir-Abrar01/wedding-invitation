@@ -9,14 +9,30 @@ import { useBackgroundMusic } from './composables/useBackgroundMusic.js'
    Constants
 ---------------------------------------------------------------- */
 
-const MAPS_URL =
-  'https://www.google.com/maps/place/kaifeng+restaurant+menu/data=!4m2!3m1!1s0x39ff90051c9425c5:0x4f74aaf71412c258?sa=X&ved=1t:242&ictx=111'
+const MAPS_URL = 'https://maps.app.goo.gl/74bLJsGzpySt1E239'
 const TIME_ZONE = 'Asia/Dhaka'
 const BOW_SRC = `${import.meta.env.BASE_URL}images/textures/lavender-bow.png`
 const LOGO_SRC = `${import.meta.env.BASE_URL}images/ar-monogram.webp`
 const AUTO_ENTER_DELAY_MS = 3000
 const MUSIC_SRC = `${import.meta.env.BASE_URL}audio/wedding-music.mp3`
-const COUNTDOWN_TARGET = new Date('2026-12-26T19:00:00+06:00').getTime()
+const COUNTDOWN_TARGET = new Date('2026-12-25T00:00:00+06:00').getTime()
+const whatsappRecipient = ref('8801715333999')
+const rsvpName = ref('')
+const rsvpGuests = ref('2')
+const rsvpEvents = ref(['Gaye Holud (24 Dec)', 'Biye (25 Dec)', 'Reception (26 Dec)'])
+const rsvpMessage = ref('')
+
+function sendWhatsAppRsvp() {
+  if (!rsvpName.value.trim()) return
+  const lines = [
+    'Wedding RSVP — Mihir & Ritu',
+    `Name: ${rsvpName.value.trim()}`,
+    `Guests: ${rsvpGuests.value}`,
+    `Events: ${rsvpEvents.value.join(', ') || 'Not specified'}`,
+    `Message: ${rsvpMessage.value.trim() || 'No additional message'}`,
+  ]
+  window.open(`https://wa.me/${whatsappRecipient.value}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener,noreferrer')
+}
 
 const couple = [
   {
@@ -25,6 +41,7 @@ const couple = [
     relationKey: 'sonOf',
     name: 'Engr. Mihir Abrar',
     parents: ['Ashik A Rasul Khurrom', 'Ismot Ashik Surma'],
+    address: 'Nirjan R/A, Khulna',
   },
   {
     id: 'bride',
@@ -32,6 +49,7 @@ const couple = [
     relationKey: 'daughterOf',
     name: 'Arifa Islam Ritu',
     parents: ['Md. Anarul Islam', 'Parvin Islam'],
+    address: 'Amtola Bihari Colony more, Khulna',
   },
 ]
 
@@ -43,6 +61,36 @@ const reception = {
   time: { en: '7:00 PM', bn: 'সন্ধ্যা ৭:০০' },
 }
 
+const weddingEvents = [
+  { id: 'gaye-holud', title: 'Gaye Holud', subtitle: 'গায়ে হলুদ', date: 'Thursday, 24 December 2026', start: '2026-12-24T18:30:00+06:00', end: '2026-12-24T21:30:00+06:00', time: '6:30 PM' },
+  { id: 'biye', title: 'Biye (Wedding)', subtitle: 'শুভ বিবাহ', date: 'Friday, 25 December 2026', start: '2026-12-25T12:30:00+06:00', end: '2026-12-25T15:30:00+06:00', time: '12:30 PM' },
+  { id: 'reception', title: 'Reception', subtitle: 'বৌভাত', date: 'Saturday, 26 December 2026', start: '2026-12-26T19:00:00+06:00', end: '2026-12-26T22:00:00+06:00', time: '7:00 PM' },
+]
+
+function downloadCalendarEvent(event) {
+  const utcStamp = (value) => new Date(value).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z')
+  const escapeIcs = (value) => value.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;')
+  const ics = [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Mihir and Ritu//Wedding Invitation//EN',
+    'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
+    `UID:${event.id}-mihir-ritu-2026@wedding-invitation`,
+    `DTSTAMP:${utcStamp(new Date())}`,
+    `DTSTART:${utcStamp(event.start)}`, `DTEND:${utcStamp(event.end)}`,
+    `SUMMARY:${escapeIcs(event.title + ' — Mihir & Ritu')}`,
+    `DESCRIPTION:${escapeIcs('You are invited to celebrate with Mihir and Ritu.')}`,
+    `LOCATION:${escapeIcs('Khulna, Bangladesh')}`,
+    'END:VEVENT', 'END:VCALENDAR',
+  ].join('\r\n')
+  const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }))
+  const link = document.createElement('a')
+  link.href = url
+  link.download = `${event.id}-mihir-ritu.ics`
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
 const messages = {
   en: {
     languageLabel: 'Language',
@@ -52,19 +100,30 @@ const messages = {
     withLove: 'With love',
     monthYear: 'December 2026',
     together: 'Wedding Reception of',
-    invitation: 'And We created you in pairs — Surah An-Naba (78:8)',
+    invitation: 'And We created you in pairs',
+    verseReference: '— Surah An-Naba (78:8)',
     pleasure: 'request the pleasure of your company',
     intro:
       'With the blessings of Almighty Allah and our beloved families, we warmly invite you to celebrate their wedding reception.',
     venueName: 'New Kaifeng Chinese Restaurant',
-    countdownTitle: 'Until the reception begins',
-    countdownDone: 'The celebration has begun',
-    countdownGroup: 'Time remaining until the reception',
+    countdownTitle: 'Counting down to the big day',
+    countdownDone: 'The big day is here',
+    countdownGroup: 'Time remaining until the wedding day',
+    scrollDown: 'Scroll Down · নিচে স্ক্রল করুন',
     days: 'Days',
     hours: 'Hours',
     minutes: 'Minutes',
     seconds: 'Seconds',
     couple: 'The bride & groom',
+    addressLabel: 'Address',
+    scheduleLabel: 'Wedding schedule',
+    scheduleTitle: 'Three days of celebration',
+    addToCalendar: 'Add to Calendar',
+    rsvpWhatsapp: 'WhatsApp RSVP',
+    recipientLabel: 'Send RSVP to',
+    guestCountLabel: 'Number of guests',
+    eventsLabel: 'Events attending',
+    sendWhatsapp: 'Send RSVP via WhatsApp',
     story: 'Two families, one journey',
     groom: 'The groom',
     bride: 'The bride',
@@ -125,19 +184,30 @@ const messages = {
     monthYear: 'ডিসেম্বর ২০২৬',
     weddingDate: '২৬ ডিসেম্বর ২০২৬',
     together: 'পরিবারের পক্ষ থেকে সাদর আমন্ত্রণ',
-    invitation: 'আর আমি তোমাদেরকে জোড়ায় জোড়ায় সৃষ্টি করেছি — সূরা আন-নাবা (৭৮:৮)',
+    invitation: 'আর আমি তোমাদেরকে জোড়ায় জোড়ায় সৃষ্টি করেছি',
+    verseReference: '— সূরা আন-নাবা (৭৮:৮)',
     pleasure: 'আপনার উপস্থিতি একান্তভাবে কাম্য',
     intro:
       'মহান আল্লাহর রহমতে এবং আমাদের প্রিয়জনদের দোয়ায়, আমরা আপনাকে আমাদের বিবাহ সংবর্ধনায় আন্তরিকভাবে আমন্ত্রণ জানাচ্ছি।',
     venueName: 'New Kaifeng Chinese Restaurant',
-    countdownTitle: 'রিসেপশন শুরু হতে বাকি',
-    countdownDone: 'উৎসব শুরু হয়ে গেছে',
-    countdownGroup: 'রিসেপশন শুরু হতে বাকি সময়',
+    countdownTitle: 'বড় দিনের কাউন্টডাউন',
+    countdownDone: 'আজ সেই বিশেষ দিন',
+    countdownGroup: 'বিয়ের দিন শুরু হতে বাকি সময়',
+    scrollDown: 'নিচে স্ক্রল করুন',
     days: 'দিন',
     hours: 'ঘণ্টা',
     minutes: 'মিনিট',
     seconds: 'সেকেন্ড',
     couple: 'বর ও কনে',
+    addressLabel: 'ঠিকানা',
+    scheduleLabel: 'অনুষ্ঠানসূচি',
+    scheduleTitle: 'তিন দিনের আয়োজন',
+    addToCalendar: 'ক্যালেন্ডারে যোগ করুন',
+    rsvpWhatsapp: 'হোয়াটসঅ্যাপে RSVP',
+    recipientLabel: 'যাকে RSVP পাঠাবেন',
+    guestCountLabel: 'অতিথির সংখ্যা',
+    eventsLabel: 'যে অনুষ্ঠানে উপস্থিত থাকবেন',
+    sendWhatsapp: 'হোয়াটসঅ্যাপে RSVP পাঠান',
     story: 'দুই পরিবার, এক পথচলা',
     groom: 'বর',
     bride: 'কনে',
@@ -437,6 +507,13 @@ function scrollToTop() {
   window.scrollTo(0, 0)
 }
 
+function scrollToCouple() {
+  document.getElementById('couple-section')?.scrollIntoView({
+    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    block: 'start',
+  })
+}
+
 function focusEnteredView() {
   if (view.value === 'cover') {
     openButton.value?.focus({ preventScroll: true })
@@ -627,6 +704,7 @@ onBeforeUnmount(() => {
             </p>
 
             <p class="quran-verse">{{ t.invitation }}</p>
+            <p class="quran-reference">{{ t.verseReference }}</p>
 
             <p class="lead">{{ t.intro }}</p>
 
@@ -638,7 +716,6 @@ onBeforeUnmount(() => {
 
             <div class="divider" aria-hidden="true"><span></span></div>
 
-            <p class="hero-date">{{ t.weddingDate }}</p>
             <p class="hero-venue">{{ t.venueName }}</p>
 
             <div class="countdown-block">
@@ -656,8 +733,15 @@ onBeforeUnmount(() => {
           </div>
         </header>
 
+        <div class="scroll-cue-wrap">
+          <button type="button" class="scroll-cue" @click="scrollToCouple">
+            <span>{{ t.scrollDown }}</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+          </button>
+        </div>
+
         <!-- Couple -->
-        <section class="section couple-section" aria-labelledby="couple-title">
+        <section id="couple-section" class="section couple-section" aria-labelledby="couple-title">
           <div class="section-inner">
             <div class="section-head">
               <p class="label">{{ t.couple }}</p>
@@ -676,36 +760,37 @@ onBeforeUnmount(() => {
                   <p class="person-parent">{{ person.parents[0] }}</p>
                   <p class="person-parent-amp" aria-hidden="true">&amp;</p>
                   <p class="person-parent">{{ person.parents[1] }}</p>
+                  <p class="person-address-label">{{ t.addressLabel }}</p>
+                  <p class="person-address">{{ person.address }}</p>
                 </article>
               </template>
             </div>
           </div>
         </section>
 
-        <!-- Reception -->
-        <section class="section reception-section" aria-labelledby="reception-title">
+        <!-- Wedding schedule -->
+        <section class="section schedule-section" aria-labelledby="schedule-title">
           <div class="section-inner">
             <div class="section-head">
-              <p class="label">{{ t.receptionLabel }}</p>
-              <h2 id="reception-title" class="section-title">{{ t.receptionTitle }}</h2>
+              <p class="label">{{ t.scheduleLabel }}</p>
+              <h2 id="schedule-title" class="section-title">{{ t.scheduleTitle }}</h2>
             </div>
-
-            <article class="event-card ornate-frame">
-              <span class="corner corner-tl" aria-hidden="true"></span>
-              <span class="corner corner-tr" aria-hidden="true"></span>
-              <span class="corner corner-bl" aria-hidden="true"></span>
-              <span class="corner corner-br" aria-hidden="true"></span>
-
-              <h3 class="event-name">{{ receptionDetails.name }}</h3>
-
-              <div class="divider" aria-hidden="true"><span></span></div>
-
-              <p class="event-weekday">{{ receptionDetails.weekday }}</p>
-              <p class="event-day">{{ receptionDetails.day }}</p>
-              <p class="event-month">{{ receptionDetails.monthYear }}</p>
-              <p class="event-time">{{ receptionDetails.time }}</p>
-              <p class="event-venue">{{ t.venueName }}</p>
-            </article>
+            <div class="schedule-grid">
+              <article v-for="event in weddingEvents" :key="event.id" class="schedule-card ornate-frame">
+                <p class="label">{{ event.subtitle }}</p>
+                <h3>{{ event.title }}</h3>
+                <p class="schedule-date">{{ event.date }}</p>
+                <p class="schedule-time">{{ event.time }} Onwards</p>
+                <a :href="MAPS_URL" target="_blank" rel="noopener noreferrer" class="schedule-link">📍 Directions</a>
+                <button type="button" class="button calendar-button" @click="downloadCalendarEvent(event)">
+                  <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="3.5" y="5" width="17" height="16" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="M7.5 3v4M16.5 3v4M4 9h16M8 13h3m-3 4h3m3-4h2m-2 4h2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                  </svg>
+                  {{ t.addToCalendar }}
+                </button>
+              </article>
+            </div>
           </div>
         </section>
 
@@ -733,7 +818,41 @@ onBeforeUnmount(() => {
           </div>
         </section>
 
-        <!-- RSVP & guestbook -->
+        <!-- WhatsApp RSVP -->
+        <section class="section whatsapp-section" aria-labelledby="whatsapp-title">
+          <div class="venue-panel ornate-frame whatsapp-panel">
+            <p class="label">{{ t.rsvp.eyebrow }}</p>
+            <h2 id="whatsapp-title" class="section-title">{{ t.rsvpWhatsapp }}</h2>
+            <form class="whatsapp-form" @submit.prevent="sendWhatsAppRsvp">
+              <label>{{ t.rsvp.nameLabel }} *
+                <input v-model="rsvpName" required maxlength="80" autocomplete="name" placeholder="Your full name" />
+              </label>
+              <label>{{ t.recipientLabel }}
+                <select v-model="whatsappRecipient">
+                  <option value="8801715333999">Groom's Father — 01715333999</option>
+                  <option value="8801798378450">Groom — 01798378450</option>
+                </select>
+              </label>
+              <label>{{ t.guestCountLabel }}
+                <select v-model="rsvpGuests">
+                  <option value="1">1 Guest</option><option value="2">2 Guests</option><option value="3">3 Guests</option><option value="4">4 Guests</option><option value="5+">5+ Guests</option>
+                </select>
+              </label>
+              <fieldset>
+                <legend>{{ t.eventsLabel }}</legend>
+                <label v-for="event in ['Gaye Holud (24 Dec)', 'Biye (25 Dec)', 'Reception (26 Dec)']" :key="event" class="event-check">
+                  <input v-model="rsvpEvents" type="checkbox" :value="event" /> {{ event }}
+                </label>
+              </fieldset>
+              <label>Message / শুভেচ্ছা
+                <textarea v-model="rsvpMessage" rows="3" maxlength="400" placeholder="Write your wishes for Mihir & Ritu..."></textarea>
+              </label>
+              <button type="submit" class="button button-filled button-glow">{{ t.sendWhatsapp }}</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- Supabase guestbook -->
         <RsvpGuestbook :copy="t.rsvp" :locale="locale" />
 
         <!-- Footer -->

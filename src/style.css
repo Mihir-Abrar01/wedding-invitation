@@ -667,6 +667,15 @@ img {
   text-wrap: balance;
 }
 
+.quran-reference {
+  margin: 0.15rem auto 0;
+  font-family: var(--font-display);
+  font-size: clamp(0.95rem, 2.8cqi, 1.1rem);
+  font-style: italic;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
 .hero-names {
   display: flex;
   flex-direction: column;
@@ -1583,3 +1592,97 @@ img {
 }
 
 
+
+/* Added reference-matched address, event schedule and WhatsApp RSVP panels. */
+.person-address-label { margin-top: 1.15rem; color: var(--gold); font-family: var(--font-label); font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; }
+.person-address { color: var(--ink-soft); font-size: 1rem; font-weight: 500; }
+.schedule-section { background: var(--silk-50); }
+.schedule-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+.schedule-card { padding: 2rem 1.25rem; text-align: center; background: var(--card-surface); }
+.schedule-card h3 { margin: .35rem 0 .65rem; color: var(--mauve-deep); font-family: var(--font-names); font-size: 1.65rem; }
+.schedule-date { color: var(--ink-soft); font-size: .95rem; font-weight: 600; }
+.schedule-time { margin-top: .2rem; color: var(--gold); font-size: .9rem; }
+.schedule-link { display: inline-block; margin-top: 1rem; color: var(--mauve-deep); font-size: .85rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.whatsapp-section { background: linear-gradient(180deg, var(--silk-100), var(--silk-50)); }
+.whatsapp-panel { max-width: 52rem; margin-inline: auto; }
+.whatsapp-panel .section-title { margin: .25rem 0 1.5rem; text-align: center; }
+.whatsapp-form { display: grid; gap: 1rem; text-align: left; }
+.whatsapp-form > label { display: grid; gap: .4rem; color: var(--ink-soft); font-size: .9rem; font-weight: 600; }
+.whatsapp-form input:not([type=checkbox]), .whatsapp-form select, .whatsapp-form textarea { width: 100%; min-height: 2.9rem; padding: .75rem .9rem; border: 1px solid var(--silk-300); border-radius: .75rem; color: var(--plum); background: rgba(255,255,255,.72); font: inherit; font-size: .95rem; }
+.whatsapp-form fieldset { display: flex; flex-wrap: wrap; gap: .75rem 1.2rem; border: 1px solid var(--silk-300); border-radius: .75rem; padding: .8rem 1rem 1rem; }
+.whatsapp-form legend { padding-inline: .35rem; color: var(--ink-soft); font-size: .9rem; font-weight: 600; }
+.whatsapp-form .event-check { display: inline-flex; align-items: center; gap: .4rem; color: var(--ink-soft); font-size: .85rem; }
+.whatsapp-form .button { justify-self: center; }
+@media (min-width: 48rem) { .schedule-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* Calendar actions for each wedding event */
+.calendar-button { margin-top: 1rem; min-height: 2.6rem; padding: .65rem .9rem; font-size: .68rem; letter-spacing: .08em; }
+.calendar-button .button-icon { margin-right: .45rem; }
+@media (max-width: 47.99rem) { .schedule-card { padding: 1.6rem 1rem; } .calendar-button { width: 100%; } }
+
+
+/* Scroll cue below the invitation hero */
+.scroll-cue-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 0.15rem var(--gutter) 2rem;
+  margin-top: -1.25rem;
+  background: linear-gradient(180deg, rgba(233, 221, 236, 0.7), var(--silk-50));
+}
+.scroll-cue {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 2.65rem;
+  padding: 0.55rem 1.1rem;
+  border: 1px solid rgba(167, 139, 85, 0.35);
+  border-radius: 999px;
+  color: var(--mauve-deep);
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 5px 16px rgba(63, 39, 62, 0.12);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+.scroll-cue:hover { transform: translateY(2px); box-shadow: 0 7px 18px rgba(63, 39, 62, 0.16); }
+.scroll-cue:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+.scroll-cue svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#couple-section { scroll-margin-top: 1rem; }
+@media (max-width: 40rem) { .scroll-cue-wrap { padding-bottom: 1.65rem; margin-top: -0.8rem; } .scroll-cue { min-height: 2.5rem; font-size: 0.78rem; } }
+
+/* Compact mobile invitation composition inspired by the supplied reference. */
+@media (max-width: 40rem) {
+  .hero {
+    padding-top: 4.5rem;
+    padding-bottom: clamp(2.5rem, 8vw, 3.5rem);
+  }
+
+  .sheet {
+    width: min(100%, 23.5rem);
+    padding: 2rem 1.35rem;
+  }
+
+  .sheet .lead {
+    font-size: 1.02rem;
+    line-height: 1.65;
+  }
+
+  .quran-verse {
+    font-size: 1.05rem;
+  }
+
+  .countdown-block {
+    margin-top: 1.5rem;
+  }
+
+  .countdown {
+    gap: 0.3rem;
+  }
+
+  .countdown-item {
+    padding: 0.55rem 0.1rem;
+  }
+}
