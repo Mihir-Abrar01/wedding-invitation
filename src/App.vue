@@ -67,28 +67,21 @@ const weddingEvents = [
   { id: 'reception', title: 'Reception', subtitle: 'বৌভাত', date: 'Saturday, 26 December 2026', start: '2026-12-26T19:00:00+06:00', end: '2026-12-26T22:00:00+06:00', time: '7:00 PM' },
 ]
 
-function downloadCalendarEvent(event) {
-  const utcStamp = (value) => new Date(value).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z')
-  const escapeIcs = (value) => value.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;')
-  const ics = [
-    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Mihir and Ritu//Wedding Invitation//EN',
-    'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
-    `UID:${event.id}-mihir-ritu-2026@wedding-invitation`,
-    `DTSTAMP:${utcStamp(new Date())}`,
-    `DTSTART:${utcStamp(event.start)}`, `DTEND:${utcStamp(event.end)}`,
-    `SUMMARY:${escapeIcs(event.title + ' — Mihir & Ritu')}`,
-    `DESCRIPTION:${escapeIcs('You are invited to celebrate with Mihir and Ritu.')}`,
-    `LOCATION:${escapeIcs('Khulna, Bangladesh')}`,
-    'END:VEVENT', 'END:VCALENDAR',
-  ].join('\r\n')
-  const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }))
-  const link = document.createElement('a')
-  link.href = url
-  link.download = `${event.id}-mihir-ritu.ics`
-  document.body.appendChild(link)
-  link.click()
-  link.remove()
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+function addToCalendar(event) {
+  // Google Calendar expects UTC timestamps in YYYYMMDDTHHmmssZ format.
+  const formatGoogleDate = (value) =>
+    new Date(value).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
+
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: `${event.title} — Mihir & Ritu`,
+    dates: `${formatGoogleDate(event.start)}/${formatGoogleDate(event.end)}`,
+    details: 'You are invited to celebrate with Mihir and Ritu.',
+    location: 'Khulna, Bangladesh',
+  })
+
+  const calendarUrl = `https://calendar.google.com/calendar/render?${params.toString()}`
+  window.open(calendarUrl, '_blank', 'noopener,noreferrer')
 }
 
 const messages = {
@@ -782,7 +775,7 @@ onBeforeUnmount(() => {
                 <p class="schedule-date">{{ event.date }}</p>
                 <p class="schedule-time">{{ event.time }} Onwards</p>
                 <a :href="MAPS_URL" target="_blank" rel="noopener noreferrer" class="schedule-link">📍 Directions</a>
-                <button type="button" class="button calendar-button" @click="downloadCalendarEvent(event)">
+                <button type="button" class="button calendar-button" @click="addToCalendar(event)">
                   <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true">
                     <rect x="3.5" y="5" width="17" height="16" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
                     <path d="M7.5 3v4M16.5 3v4M4 9h16M8 13h3m-3 4h3m3-4h2m-2 4h2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
